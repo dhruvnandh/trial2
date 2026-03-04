@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday 🖤</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;1,300;1,400&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{--black:#0a0608;--wine:#722F37;--wine-bright:#C0465A;--rose:#E8758A;--cream:#F5EDE8;--text:#d9c8c0;}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--black);font-family:'Cormorant Garamond',serif;color:var(--text);overflow:hidden;cursor:none;min-height:100vh;}
+  #cursor{position:fixed;width:10px;height:10px;background:var(--wine-bright);border-radius:50%;pointer-events:none;z-index:99999;transform:translate(-50%,-50%);box-shadow:0 0 10px var(--wine-bright),0 0 22px rgba(192,70,90,0.45);}
+  #cursor-ring{position:fixed;width:26px;height:26px;border:1px solid rgba(192,70,90,0.3);border-radius:50%;pointer-events:none;z-index:99998;transform:translate(-50%,-50%);transition:left 0.08s ease,top 0.08s ease;}
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity 0.7s ease,visibility 0.7s ease;}
+  .screen.hidden{opacity:0;visibility:hidden;pointer-events:none;}
+  #splash{z-index:100;background:radial-gradient(ellipse at 50% 50%,rgba(114,47,55,0.18) 0%,transparent 70%),var(--black);}
+  .splash-heart{position:relative;width:300px;height:280px;animation:hb 1.5s ease-in-out infinite;filter:drop-shadow(0 0 45px rgba(114,47,55,0.9)) drop-shadow(0 0 90px rgba(114,47,55,0.4));}
+  @keyframes hb{0%,100%{transform:scale(1);}14%{transform:scale(1.09);}28%{transform:scale(1);}44%{transform:scale(1.06);}}
+  .splash-msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem 2.5rem;}
+  .splash-msg .s1{font-family:'Cinzel',serif;font-size:0.62rem;letter-spacing:0.3em;text-transform:uppercase;color:rgba(245,237,232,0.55);margin-bottom:0.5rem;}
+  .splash-msg .s2{font-size:1.5rem;font-weight:300;font-style:italic;color:var(--cream);line-height:1.4;}
+  .enter-btn{margin-top:3rem;background:transparent;border:1px solid rgba(114,47,55,0.55);color:var(--rose);font-family:'Cinzel',serif;font-size:0.7rem;letter-spacing:0.35em;text-transform:uppercase;padding:0.85rem 2.6rem;cursor:none;position:relative;overflow:hidden;transition:color 0.4s,border-color 0.4s;}
+  .enter-btn::before{content:'';position:absolute;inset:0;background:var(--wine);transform:scaleX(0);transform-origin:left;transition:transform 0.4s ease;z-index:-1;}
+  .enter-btn:hover::before{transform:scaleX(1);}
+  .enter-btn:hover{color:var(--cream);border-color:var(--wine-bright);}
+  #bomb-screen{z-index:90;gap:2.8rem;background:radial-gradient(ellipse at 50% 50%,rgba(114,47,55,0.12) 0%,transparent 70%),var(--black);}
+  .bomb-wrap{position:relative;display:flex;align-items:center;justify-content:center;animation:bombFloat 2.8s ease-in-out infinite;cursor:none;}
+  @keyframes bombFloat{0%,100%{transform:translateY(0) rotate(-2deg);}50%{transform:translateY(-16px) rotate(2deg);}}
+  .bomb-wrap.primed{animation:bombShake 0.09s ease-in-out infinite;}
+  @keyframes bombShake{0%,100%{transform:translateX(0);}25%{transform:translateX(-7px) rotate(-4deg);}75%{transform:translateX(7px) rotate(4deg);}}
+  .bomb-heart{width:220px;height:205px;filter:drop-shadow(0 0 30px rgba(114,47,55,0.8)) drop-shadow(0 0 60px rgba(114,47,55,0.35));transition:filter 0.3s;}
+  .bomb-wrap:hover .bomb-heart{filter:drop-shadow(0 0 55px rgba(192,70,90,1)) drop-shadow(0 0 110px rgba(192,70,90,0.55));}
+  .fuse{position:absolute;top:-30px;right:54px;width:3px;height:32px;background:linear-gradient(to top,#777,#bbb);border-radius:2px;transform:rotate(18deg);transform-origin:bottom;}
+  .spark{position:absolute;top:-10px;left:-4px;width:10px;height:10px;background:radial-gradient(circle,#FFD93D,#FF9A3C,transparent);border-radius:50%;animation:sp 0.3s ease-in-out infinite alternate;}
+  @keyframes sp{from{transform:scale(0.7) translateY(0);opacity:0.8;}to{transform:scale(1.5) translateY(-5px);opacity:1;}}
+  .click-box{border:1px solid rgba(192,70,90,0.4);padding:1.1rem 2.8rem;font-family:'Cinzel',serif;font-size:0.73rem;letter-spacing:0.35em;text-transform:uppercase;color:var(--rose);position:relative;overflow:hidden;cursor:none;transition:color 0.4s,border-color 0.4s;animation:boxPulse 2.2s ease-in-out infinite;}
+  @keyframes boxPulse{0%,100%{box-shadow:0 0 0 0 rgba(192,70,90,0);}50%{box-shadow:0 0 0 7px rgba(192,70,90,0.12);}}
+  .click-box::before{content:'';position:absolute;inset:0;background:var(--wine);transform:scaleX(0);transform-origin:left;transition:transform 0.4s ease;z-index:-1;}
+  .click-box:hover::before{transform:scaleX(1);}
+  .click-box:hover{color:var(--cream);border-color:var(--wine-bright);}
+  #explosion-screen{background:var(--black);z-index:80;}
+  #canvas{position:absolute;inset:0;width:100%;height:100%;}
+  #flash{position:fixed;inset:0;background:white;z-index:200;opacity:0;pointer-events:none;transition:opacity 0.12s;}
+
+  /* FUN MODE */
+  #fun-screen{
+    position:fixed;inset:0;z-index:600;
+    background:#0a0608;
+    display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:1.5rem;
+    opacity:0;visibility:hidden;
+    transition:opacity 0.7s ease,visibility 0.7s ease;
+  }
+  #fun-screen.show{opacity:1;visibility:visible;}
+  #poop-wrap{
+    font-size:10rem;line-height:1;
+    cursor:none;
+    animation:poopWobble 1.2s ease-in-out infinite;
+    filter:drop-shadow(0 8px 32px rgba(101,67,33,0.6));
+    transition:transform 0.1s;
+    user-select:none;
+  }
+  @keyframes poopWobble{
+    0%,100%{transform:rotate(-6deg) scale(1);}
+    50%{transform:rotate(6deg) scale(1.06);}
+  }
+  #poop-wrap.sploding{animation:none;}
+  .poop-hint{
+    font-family:'Cinzel',serif;font-size:0.72rem;
+    letter-spacing:0.35em;text-transform:uppercase;
+    color:rgba(205,133,63,0.7);
+    animation:hintPulse 1.8s ease-in-out infinite;
+  }
+  @keyframes hintPulse{0%,100%{opacity:0.5;}50%{opacity:1;}}
+  #poop-canvas{position:fixed;inset:0;pointer-events:none;z-index:601;}
+
+  /* POPUP */
+  #popup{
+    position:fixed;inset:0;z-index:500;
+    display:flex;align-items:center;justify-content:center;
+    opacity:0;visibility:hidden;
+    transition:opacity 0.6s ease,visibility 0.6s ease;
+  }
+  #popup.show{opacity:1;visibility:visible;}
+  .popup-box{
+    background:linear-gradient(135deg,#130b0f,#0d0709);
+    border:1px solid rgba(192,70,90,0.35);
+    padding:2.8rem 3rem;
+    text-align:center;
+    max-width:420px;width:90%;
+    position:relative;
+    animation:popIn 0.5s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes popIn{from{transform:scale(0.7);opacity:0;}to{transform:scale(1);opacity:1;}}
+  .popup-box::before,.popup-box::after{
+    content:'';position:absolute;width:22px;height:22px;
+    border-color:rgba(192,70,90,0.5);border-style:solid;
+  }
+  .popup-box::before{top:12px;left:12px;border-width:1px 0 0 1px;}
+  .popup-box::after{bottom:12px;right:12px;border-width:0 1px 1px 0;}
+  .popup-question{
+    font-family:'Cormorant Garamond',serif;
+    font-size:1.35rem;font-weight:300;font-style:italic;
+    color:var(--cream);line-height:1.5;margin-bottom:2rem;
+  }
+  .popup-btn{
+    display:inline-block;
+    border:1px solid rgba(192,70,90,0.5);
+    padding:0.85rem 1.8rem;
+    font-family:'Cinzel',serif;font-size:0.68rem;
+    letter-spacing:0.25em;text-transform:uppercase;
+    color:var(--rose);cursor:none;
+    position:relative;overflow:hidden;
+    transition:color 0.4s,border-color 0.4s;
+    animation:boxPulse 2s ease-in-out infinite;
+  }
+  .popup-btn::before{content:'';position:absolute;inset:0;background:var(--wine-bright);transform:scaleX(0);transform-origin:left;transition:transform 0.4s ease;z-index:-1;}
+  .popup-btn:hover::before{transform:scaleX(1);}
+  .popup-btn:hover{color:var(--cream);border-color:var(--wine-bright);}
+</style>
+</head>
+<body>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+<div id="flash"></div>
+
+<div class="screen" id="splash">
+  <div class="splash-heart">
+    <svg viewBox="0 0 200 185" xmlns="http://www.w3.org/2000/svg" width="300" height="280">
+      <defs>
+        <radialGradient id="sg" cx="50%" cy="38%" r="60%">
+          <stop offset="0%" stop-color="#C0465A"/>
+          <stop offset="55%" stop-color="#722F37"/>
+          <stop offset="100%" stop-color="#3a1018"/>
+        </radialGradient>
+        <filter id="sglow" x="-25%" y="-25%" width="150%" height="150%">
+          <feGaussianBlur stdDeviation="3.5" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <path d="M100 170 C100 170 12 108 12 53 C12 22 38 3 63 3 C79 3 92 12 100 22 C108 12 121 3 137 3 C162 3 188 22 188 53 C188 108 100 170 100 170 Z" fill="url(#sg)" filter="url(#sglow)"/>
+      <path d="M100 170 C100 170 12 108 12 53 C12 22 38 3 63 3 C79 3 92 12 100 22 C108 12 121 3 137 3 C162 3 188 22 188 53 C188 108 100 170 100 170 Z" fill="none" stroke="rgba(192,70,90,0.3)" stroke-width="0.8"/>
+    </svg>
+    <div class="splash-msg">
+      <span class="s1">With all my love</span>
+      <span class="s2">Happy Birthday,<br>my darling 🖤</span>
+    </div>
+  </div>
+  <button class="enter-btn" id="enter-btn">Enter &nbsp;›</button>
+</div>
+
+<div class="screen hidden" id="bomb-screen">
+  <div class="bomb-wrap" id="bomb-wrap">
+    <div class="fuse"><div class="spark"></div></div>
+    <svg class="bomb-heart" viewBox="0 0 200 185" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <radialGradient id="bg2" cx="50%" cy="38%" r="60%">
+          <stop offset="0%" stop-color="#C0465A"/>
+          <stop offset="55%" stop-color="#722F37"/>
+          <stop offset="100%" stop-color="#3a1018"/>
+        </radialGradient>
+        <filter id="bglow" x="-25%" y="-25%" width="150%" height="150%">
+          <feGaussianBlur stdDeviation="3" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <path d="M100 170 C100 170 12 108 12 53 C12 22 38 3 63 3 C79 3 92 12 100 22 C108 12 121 3 137 3 C162 3 188 22 188 53 C188 108 100 170 100 170 Z" fill="url(#bg2)" filter="url(#bglow)"/>
+      <path d="M85 60 L95 80 L80 90" stroke="rgba(245,237,232,0.25)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M115 55 L105 75 L118 85" stroke="rgba(245,237,232,0.2)" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+      <circle cx="78" cy="68" r="5" fill="rgba(245,237,232,0.15)"/>
+      <circle cx="122" cy="68" r="5" fill="rgba(245,237,232,0.15)"/>
+      <path d="M88 98 Q100 108 112 98" stroke="rgba(245,237,232,0.2)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M100 170 C100 170 12 108 12 53 C12 22 38 3 63 3 C79 3 92 12 100 22 C108 12 121 3 137 3 C162 3 188 22 188 53 C188 108 100 170 100 170 Z" fill="none" stroke="rgba(192,70,90,0.3)" stroke-width="1"/>
+    </svg>
+  </div>
+  <div class="click-box" id="click-box">✦ &nbsp; Dare to ignite it &nbsp; ✦</div>
+</div>
+
+<div class="screen hidden" id="explosion-screen">
+  <canvas id="canvas"></canvas>
+</div>
+
+<!-- FUN MODE -->
+<div id="fun-screen">
+  <div id="poop-wrap">💩</div>
+  <div class="poop-hint">↑ &nbsp; Go on, tap it &nbsp; ↑</div>
+</div>
+<canvas id="poop-canvas"></canvas>
+
+<!-- POPUP -->
+<div id="popup">
+  <div class="popup-box">
+    <p class="popup-question">Don't like all these romantic things?</p>
+    <div class="popup-btn" id="freaky-btn">Click here to enter the fun mode</div>
+  </div>
+</div>
+
+<script>
+const cur=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
+let mx=0,my=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+setInterval(()=>{ring.style.left=mx+'px';ring.style.top=my+'px';},80);
+const show=id=>document.getElementById(id).classList.remove('hidden');
+const hide=id=>document.getElementById(id).classList.add('hidden');
+document.getElementById('enter-btn').addEventListener('click',()=>{hide('splash');show('bomb-screen');});
+
+let exploded=false;
+function triggerExplosion(){
+  if(exploded)return; exploded=true;
+  document.getElementById('bomb-wrap').classList.add('primed');
+  const fl=document.getElementById('flash');
+  fl.style.opacity='1';
+  setTimeout(()=>fl.style.opacity='0',130);
+  setTimeout(()=>{hide('bomb-screen');show('explosion-screen');startExplosion();},220);
+}
+document.getElementById('click-box').addEventListener('click',triggerExplosion);
+document.getElementById('bomb-wrap').addEventListener('click',triggerExplosion);
+
+function startExplosion(){
+  const canvas=document.getElementById('canvas');
+  const ctx=canvas.getContext('2d');
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+  const W=canvas.width, H=canvas.height;
+  const CX=W/2, CY=H/2;
+
+  const COLORS=['#C0465A','#d63a55','#E8758A','#ff6b8a','#f4a0b0','#ffb3c1','#9B3A45','#ff4d6d','#ff8fa3'];
+
+  function hexRgb(hex){const n=parseInt(hex.slice(1),16);return[(n>>16)&255,(n>>8)&255,n&255];}
+  function lighten(hex,a){const[r,g,b]=hexRgb(hex);return`rgb(${Math.min(255,r+a)},${Math.min(255,g+a)},${Math.min(255,b+a)})`;}
+  function darken(hex,a){const[r,g,b]=hexRgb(hex);return`rgb(${Math.max(0,r-a)},${Math.max(0,g-a)},${Math.max(0,b-a)})`;}
+
+  function makeHeart(size,color){
+    const pad=size*1.1;
+    const oc=document.createElement('canvas');
+    oc.width=size*2+pad*2; oc.height=size*2+pad*2;
+    const c=oc.getContext('2d');
+    const cx=oc.width/2, cy=oc.height/2+size*0.12;
+    const s=size/9;
+    function path(){
+      c.beginPath();
+      c.moveTo(cx,cy-s*2.5);
+      c.bezierCurveTo(cx-s*4,cy-s*6,cx-s*8,cy-s*2,cx-s*8,cy+s*1.5);
+      c.bezierCurveTo(cx-s*8,cy+s*5.5,cx,cy+s*9,cx,cy+s*9);
+      c.bezierCurveTo(cx,cy+s*9,cx+s*8,cy+s*5.5,cx+s*8,cy+s*1.5);
+      c.bezierCurveTo(cx+s*8,cy-s*2,cx+s*4,cy-s*6,cx,cy-s*2.5);
+      c.closePath();
+    }
+    const g=c.createRadialGradient(cx-s*1.5,cy-s*2,s*0.3,cx,cy,s*9);
+    g.addColorStop(0,lighten(color,60));
+    g.addColorStop(0.5,color);
+    g.addColorStop(1,darken(color,45));
+    path(); c.fillStyle=g; c.fill();
+    const sh=c.createRadialGradient(cx-s*2.5,cy-s*2.5,0,cx-s*1.5,cy-s*1.5,s*3.5);
+    sh.addColorStop(0,'rgba(255,255,255,0.45)');
+    sh.addColorStop(0.6,'rgba(255,255,255,0.06)');
+    sh.addColorStop(1,'rgba(255,255,255,0)');
+    path(); c.fillStyle=sh; c.fill();
+    return oc;
+  }
+
+  const hcache={};
+  function getHeart(size,color){
+    const k=size+'|'+color;
+    if(!hcache[k]) hcache[k]=makeHeart(size,color);
+    return hcache[k];
+  }
+  COLORS.forEach(col=>{for(let s=8;s<=22;s+=2) getHeart(s,col);});
+
+  /* ── BURST ── */
+  const burst=[];
+  function spawnBurst(cx,cy,n){
+    for(let i=0;i<n;i++){
+      const ang=Math.random()*Math.PI*2, spd=4+Math.random()*13;
+      const sz=Math.round(8+Math.random()*14);
+      const col=COLORS[Math.floor(Math.random()*COLORS.length)];
+      burst.push({x:cx,y:cy,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,
+        sz,hc:getHeart(sz,col),alpha:1,rot:Math.random()*Math.PI*2,
+        rotV:(Math.random()-0.5)*0.09,gravity:0.28,drag:0.95,
+        life:1,decay:0.016+Math.random()*0.01});
+    }
+  }
+
+  /* ── FLOWING + SETTLING HEARTS ──
+     Phase 1 (0 → FILL_TIME): Hearts flow upward in columns.
+       Each heart has a restY — its "seat" in a packed grid.
+       While flowing it moves freely upward.
+       Once it reaches its restY it starts decelerating and locks in.
+     Phase 2 (FILL_TIME+): All hearts settled, screen is full.
+  ── */
+
+  const CELL    = 30;
+  const COLS_N  = Math.ceil(W / CELL) + 1;
+  const ROWS_N  = Math.ceil(H / CELL) + 2;
+  const FILL_TIME = 4000; /* ms — how long the upward flow takes */
+
+  /* Build the settled grid positions (packed staggered rows) */
+  const gridPos = [];
+  for(let row=0; row<ROWS_N; row++){
+    for(let col=0; col<COLS_N; col++){
+      gridPos.push({
+        x: col * CELL + (row%2===0 ? 0 : CELL*0.5) + (Math.random()*6-3),
+        y: H - row * CELL * 0.88 + (Math.random()*4-2),
+      });
+    }
+  }
+
+  /* Assign one heart per grid slot */
+  const hearts = gridPos.map((pos, idx) => {
+    const sz  = Math.round(9 + Math.random()*9);
+    const col = COLORS[Math.floor(Math.random()*COLORS.length)];
+    const colIdx = idx % COLS_N;
+    /* stagger start depth — bottom rows start near bottom, top rows start further below */
+    const rowIdx = Math.floor(idx / COLS_N);
+    const startDelay = rowIdx * 8; /* top rows spawn later = they appear last */
+
+    return {
+      x:    pos.x + (Math.random()*8-4),
+      y:    H + 40 + rowIdx * CELL * 0.88 + Math.random()*20,  /* stacked below screen */
+      restY: pos.y,
+      vy:   -(4.5 + Math.random()*2.5),   /* upward speed */
+      speed: 4.5 + Math.random()*2.5,
+      sz, hc: getHeart(sz, col),
+      rot:  Math.random()*Math.PI*2,
+      rotV: (Math.random()-0.5)*0.012,
+      alpha: 0,
+      settled: false,
+      startDelay,   /* ms before this heart starts moving */
+      colIdx,
+    };
+  });
+
+  const START = performance.now();
+
+  function tick(now){
+    const elapsed = now - START;
+    /* speed multiplier: ramp up over first second for that "burst" feel */
+    const speedMul = Math.min(1, elapsed / 400) * 1.2 + 0.6;
+
+    ctx.fillStyle = '#0a0608';
+    ctx.fillRect(0,0,W,H);
+
+    /* burst */
+    for(let i=burst.length-1;i>=0;i--){
+      const p=burst[i];
+      p.vx*=p.drag; p.vy*=p.drag; p.vy+=p.gravity;
+      p.x+=p.vx; p.y+=p.vy; p.rot+=p.rotV;
+      p.life-=p.decay; p.alpha=Math.min(1,p.life*1.5);
+      if(p.life<=0){burst.splice(i,1);continue;}
+      ctx.save();
+      ctx.globalAlpha=p.alpha;
+      ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+      ctx.drawImage(p.hc,-p.hc.width/2,-p.hc.height/2);
+      ctx.restore();
+    }
+
+    /* flowing hearts */
+    for(let i=0;i<hearts.length;i++){
+      const h = hearts[i];
+
+      /* respect start delay */
+      if(elapsed < h.startDelay) continue;
+
+      if(!h.settled){
+        /* move upward */
+        h.y += h.vy * speedMul;
+        h.rot += h.rotV;
+
+        /* fade in as it enters the screen */
+        if(h.y < H + 10) h.alpha = Math.min(1, h.alpha + 0.06);
+
+        /* when heart reaches its rest position, lock it in with a soft stop */
+        if(h.y <= h.restY){
+          h.y = h.restY;
+          h.vy = 0;
+          h.settled = true;
+        }
+      } else {
+        /* settled — gentle idle sway */
+        h.rot += h.rotV * 0.2;
+      }
+
+      if(h.alpha < 0.02) continue;
+      ctx.save();
+      ctx.globalAlpha = h.alpha;
+      ctx.translate(h.x, h.y);
+      ctx.rotate(h.rot);
+      ctx.drawImage(h.hc, -h.hc.width/2, -h.hc.height/2);
+      ctx.restore();
+    }
+
+    requestAnimationFrame(tick);
+
+    /* track when every single heart is settled, then show popup */
+    function checkAllSettled(){
+      const allDone = hearts.every(h => h.settled);
+      if(allDone){
+        setTimeout(()=>{
+          document.getElementById('popup').classList.add('show');
+        }, 600); /* small grace delay after last heart lands */
+      } else {
+        setTimeout(checkAllSettled, 200);
+      }
+    }
+    setTimeout(checkAllSettled, 1000); /* start checking after 1s */
+  }
+
+  document.getElementById('freaky-btn').addEventListener('click',()=>{
+    document.getElementById('popup').classList.remove('show');
+    enterFunMode();
+  });
+
+  spawnBurst(CX,CY,100);
+  setTimeout(()=>spawnBurst(CX,CY,55),280);
+  requestAnimationFrame(tick);
+}/* ══ FUN MODE ══ */
+function enterFunMode(){
+  const fs = document.getElementById('fun-screen');
+  fs.classList.add('show');
+
+  /* start flies buzzing around the poop */
+  startFlies();
+
+  const poopWrap = document.getElementById('poop-wrap');
+  poopWrap.addEventListener('click', poopExplode);
+}
+
+/* ── FLIES ── */
+let fliesRunning = true;
+let fliesRaf;
+function startFlies(){
+  const canvas = document.getElementById('poop-canvas');
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const CX = W/2, CY = H/2;
+
+  /* each fly orbits the poop on an elliptical path with wobble */
+  const flies = Array.from({length:6}, (_, i) => ({
+    angle:  (i / 6) * Math.PI * 2,
+    speed:  0.04 + Math.random()*0.03,
+    rx:     90  + Math.random()*60,   /* orbit x radius */
+    ry:     55  + Math.random()*35,   /* orbit y radius */
+    wobble: Math.random()*Math.PI*2,
+    wobbleSpeed: 0.08 + Math.random()*0.06,
+    wingPhase: Math.random()*Math.PI*2,
+    size: 11 + Math.random()*7,
+  }));
+
+  function drawFly(ctx, x, y, size, wingPhase){
+    /* body */
+    ctx.fillStyle = '#1a1a1a';
+    ctx.beginPath();
+    ctx.ellipse(x, y, size*0.35, size*0.55, 0, 0, Math.PI*2);
+    ctx.fill();
+    /* head */
+    ctx.beginPath();
+    ctx.arc(x, y - size*0.55, size*0.28, 0, Math.PI*2);
+    ctx.fill();
+    /* wings — flap via wingPhase */
+    const wFlap = Math.sin(wingPhase) * 0.4;
+    ctx.globalAlpha *= 0.55;
+    ctx.fillStyle = 'rgba(180,220,255,0.7)';
+    /* left wing */
+    ctx.beginPath();
+    ctx.ellipse(x - size*0.7, y - size*0.1 + wFlap*size, size*0.55, size*0.22, -0.4 + wFlap, 0, Math.PI*2);
+    ctx.fill();
+    /* right wing */
+    ctx.beginPath();
+    ctx.ellipse(x + size*0.7, y - size*0.1 + wFlap*size, size*0.55, size*0.22,  0.4 - wFlap, 0, Math.PI*2);
+    ctx.fill();
+    /* eyes */
+    ctx.globalAlpha *= 1.8;
+    ctx.fillStyle = '#cc0000';
+    ctx.beginPath();
+    ctx.arc(x - size*0.13, y - size*0.55, size*0.1, 0, Math.PI*2);
+    ctx.arc(x + size*0.13, y - size*0.55, size*0.1, 0, Math.PI*2);
+    ctx.fill();
+  }
+
+  function flyTick(){
+    if(!fliesRunning) return;
+    ctx.clearRect(0,0,W,H);
+
+    flies.forEach(f => {
+      f.angle      += f.speed;
+      f.wobble     += f.wobbleSpeed;
+      f.wingPhase  += 0.35;
+      const x = CX + Math.cos(f.angle) * f.rx + Math.sin(f.wobble)*12;
+      const y = CY + Math.sin(f.angle) * f.ry + Math.cos(f.wobble)*8 - 20;
+      ctx.save();
+      ctx.globalAlpha = 1;
+      drawFly(ctx, x, y, f.size, f.wingPhase);
+      ctx.restore();
+    });
+
+    fliesRaf = requestAnimationFrame(flyTick);
+  }
+  fliesRaf = requestAnimationFrame(flyTick);
+}
+
+function poopExplode(){
+  /* stop flies */
+  fliesRunning = false;
+  cancelAnimationFrame(fliesRaf);
+
+  const poopWrap = document.getElementById('poop-wrap');
+  poopWrap.removeEventListener('click', poopExplode);
+  poopWrap.classList.add('sploding');
+  document.querySelector('.poop-hint').style.opacity = '0';
+
+  /* grow bigger and bigger then explode */
+  poopWrap.style.transition = 'transform 0.08s ease, opacity 0.08s ease';
+  let scale = 1;
+  const growInterval = setInterval(()=>{
+    scale += 0.08;
+    poopWrap.style.transform = `scale(${scale})`;
+    /* shake more as it grows */
+    if(scale > 2.5){
+      poopWrap.style.filter = 'drop-shadow(0 0 30px rgba(101,67,33,0.9))';
+    }
+  }, 40);
+
+  /* after ~1.5s, explode */
+  setTimeout(()=>{
+    clearInterval(growInterval);
+    poopWrap.style.transform = `scale(${scale * 1.3})`;
+    setTimeout(()=>{ poopWrap.style.transform = 'scale(0)'; poopWrap.style.opacity='0'; }, 60);
+
+    /* brown flash */
+    const fl = document.getElementById('flash');
+    fl.style.background = '#5C3317';
+    fl.style.opacity = '0.85';
+    setTimeout(()=>{ fl.style.opacity='0'; fl.style.background='white'; }, 150);
+  }, 1500);
+
+  /* launch poop canvas after grow+explode */
+  setTimeout(()=>{
+  const canvas = document.getElementById('poop-canvas');
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const CX = W/2, CY = H/2;
+
+  /* poop emojis rendered to offscreen canvas for speed */
+  const SIZES = [60,78,96,114,130];
+  const poopCache = {};
+  function getPoopImg(size){
+    if(poopCache[size]) return poopCache[size];
+    const oc = document.createElement('canvas');
+    oc.width = oc.height = size * 2;
+    const c = oc.getContext('2d');
+    c.font = `${size}px serif`;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillText('💩', size, size);
+    return poopCache[size] = oc;
+  }
+  SIZES.forEach(s => getPoopImg(s));
+
+  /* pre-build flood poop grid (same mechanic as hearts) */
+  const CELL_P  = 80;
+  const COLS_P  = Math.ceil(W / CELL_P) + 1;
+  const ROWS_P  = Math.ceil(H / CELL_P) + 2;
+  const floodPoops = [];
+  for(let row=0; row<ROWS_P; row++){
+    for(let col=0; col<COLS_P; col++){
+      const sz  = Math.round(38 + Math.random()*24);
+      const rowIdx = row;
+      floodPoops.push({
+        x:      col * CELL_P + (row%2===0?0:CELL_P*0.5) + (Math.random()*6-3),
+        y:      H + 40 + rowIdx * CELL_P * 0.88 + Math.random()*20,
+        restY:  H - rowIdx * CELL_P * 0.88 + (Math.random()*4-2),
+        vy:     -(4.5 + Math.random()*2.5),
+        sz,
+        img:    getPoopImg(sz),
+        rot:    Math.random()*Math.PI*2,
+        rotV:   (Math.random()-0.5)*0.015,
+        alpha:  0,
+        settled:false,
+        startDelay: rowIdx * 8,
+      });
+    }
+  }
+
+  /* splash particles */
+  const splats = [];
+
+  for(let i=0;i<55;i++){
+    const ang = Math.random()*Math.PI*2, spd = 4+Math.random()*16;
+    const sz  = SIZES[Math.floor(Math.random()*SIZES.length)];
+    splats.push({x:CX,y:CY,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd-(2+Math.random()*4),
+      gravity:0.45+Math.random()*0.25,drag:0.97,rot:Math.random()*Math.PI*2,
+      rotV:(Math.random()-0.5)*0.22,sz,img:getPoopImg(sz),
+      alpha:1,life:1,decay:0.012+Math.random()*0.012,type:'chunk'});
+  }
+  for(let i=0;i<90;i++){
+    const ang=Math.random()*Math.PI*2,spd=3+Math.random()*14;
+    const browns=['#5C3317','#7B4A1F','#8B5A2B','#A0522D','#6B3A1F','#3d1f0a'];
+    splats.push({x:CX,y:CY,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd,
+      gravity:0.55+Math.random()*0.3,drag:0.96,rot:0,rotV:0,
+      sz:4+Math.random()*10,color:browns[Math.floor(Math.random()*browns.length)],
+      alpha:1,life:1,decay:0.014+Math.random()*0.014,type:'drop'});
+  }
+  for(let i=0;i<30;i++){
+    const ang=Math.random()*Math.PI*2,spd=8+Math.random()*18;
+    splats.push({x:CX,y:CY,vx:Math.cos(ang)*spd,vy:Math.sin(ang)*spd-Math.random()*3,
+      gravity:0.6,drag:0.94,rot:ang,rotV:(Math.random()-0.5)*0.08,
+      sz:3+Math.random()*6,w:14+Math.random()*20,color:'#5C3317',
+      alpha:0.85,life:1,decay:0.01+Math.random()*0.012,type:'streak'});
+  }
+
+  const groundSplats=[];
+  for(let i=0;i<12;i++){
+    groundSplats.push({x:CX+(Math.random()-0.5)*W*0.8,y:H-10,r:0,
+      maxR:30+Math.random()*80,speed:1.5+Math.random()*2.5,
+      color:['#5C3317','#7B4A1F','#3d1f0a'][Math.floor(Math.random()*3)],
+      alpha:0.7+Math.random()*0.3});
+  }
+
+  const START = performance.now();
+  let lastTime = START;
+
+  function tick(now){
+    const elapsed = now - START;
+    const dt = Math.min(now - lastTime, 32); /* cap at 32ms to avoid jumps */
+    lastTime = now;
+    const dtNorm = dt / 16.67; /* normalise to 60fps */
+    const speedMul = (Math.min(1, elapsed/400)*1.2 + 0.6) * dtNorm;
+
+    ctx.fillStyle = '#0a0608';
+    ctx.fillRect(0,0,W,H);
+
+    /* ground splats */
+    groundSplats.forEach(g=>{
+      if(g.r<g.maxR) g.r += g.speed * dtNorm;
+      ctx.save(); ctx.globalAlpha=g.alpha*Math.min(1,g.r/20);
+      ctx.beginPath(); ctx.ellipse(g.x,g.y,Math.max(0.1,g.r),Math.max(0.1,g.r*0.35),0,0,Math.PI*2);
+      ctx.fillStyle=g.color; ctx.fill(); ctx.restore();
+    });
+
+    /* splash particles */
+    for(let i=splats.length-1;i>=0;i--){
+      const p=splats[i];
+      p.vx*=Math.pow(p.drag,dtNorm); p.vy*=Math.pow(p.drag,dtNorm);
+      p.vy+=p.gravity*dtNorm;
+      p.x+=p.vx*dtNorm; p.y+=p.vy*dtNorm; p.rot+=p.rotV*dtNorm;
+      p.life-=p.decay*dtNorm; p.alpha=Math.max(0,p.life);
+      if(p.life<=0){splats.splice(i,1);continue;}
+      ctx.save(); ctx.globalAlpha=p.alpha;
+      if(p.type==='chunk'){ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.drawImage(p.img,-p.sz,-p.sz);}
+      else if(p.type==='drop'){ctx.beginPath();ctx.ellipse(p.x,p.y,Math.max(0.1,p.sz),Math.max(0.1,p.sz*0.7),p.rot,0,Math.PI*2);ctx.fillStyle=p.color;ctx.fill();}
+      else if(p.type==='streak'){ctx.translate(p.x,p.y);ctx.rotate(p.rot);ctx.beginPath();ctx.ellipse(0,0,Math.max(0.1,p.w),Math.max(0.1,p.sz),0,0,Math.PI*2);ctx.fillStyle=p.color;ctx.fill();}
+      ctx.restore();
+    }
+
+    /* flood poops — delta-time driven, silky smooth */
+    for(let i=0;i<floodPoops.length;i++){
+      const h=floodPoops[i];
+      if(elapsed < h.startDelay) continue;
+      if(!h.settled){
+        h.y += h.vy * speedMul;
+        h.rot += h.rotV * dtNorm;
+        h.alpha = Math.min(1, h.alpha + 0.12 * dtNorm);
+        if(h.y <= h.restY){ h.y=h.restY; h.vy=0; h.settled=true; }
+      } else {
+        h.rot += h.rotV * 0.2 * dtNorm;
+      }
+      if(h.alpha<0.02) continue;
+      ctx.save();
+      ctx.globalAlpha=h.alpha;
+      ctx.translate(h.x,h.y); ctx.rotate(h.rot);
+      ctx.drawImage(h.img,-h.sz,-h.sz);
+      ctx.restore();
+    }
+
+    requestAnimationFrame(tick);
+  }
+
+  requestAnimationFrame(tick);
+  }, 1600); /* end setTimeout — matches grow duration */
+}</script>
+</body>
+</html>
